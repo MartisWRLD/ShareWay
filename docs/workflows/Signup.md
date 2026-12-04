@@ -1,0 +1,6 @@
+- Nutzer gibt seine Account Daten in ein Form nach klicken auf Signup Button rechts oben auf Main page ein (Lastname, Firstname, Email, Passwort)
+- 
+- Weiterleitung auf Account Erstellungs Seite (Name, Telefonnummer, Profilbild, Biografie)
+- Senden der eingegebenen Daten an Backend
+- Verification Email an Email gesendet mit Code / Link (optionales Feature)
+- Weiterleitung an Main Page
