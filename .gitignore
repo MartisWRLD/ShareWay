@@ -1,1 +1,3 @@
-src/serviceAccountKey.json
+src/Backend/serviceAccountKey.json
+.env
+
