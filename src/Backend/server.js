@@ -2,11 +2,11 @@ const express = require('express');
 const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
-const { initializeApp, cert } = require('firebase-admin/app');
+const { initializeApp, cert, getApps } = require('firebase-admin/app');
 const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 const swaggerUi = require('swagger-ui-express');
-const swaggerDocument = require('../swagger.json');
-require('dotenv').config();
+const swaggerDocument = require('./swagger.json');
+require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env')});
 
 // ==========================================
 // 1. FIREBASE ADMIN INITIALISIERUNG
@@ -29,14 +29,15 @@ function loadServiceAccount() {
   return JSON.parse(fs.readFileSync(targetPath, 'utf8'));
 }
 
-const serviceAccount = loadServiceAccount();
-
-initializeApp({
-  credential: cert(serviceAccount),
-  databaseURL:
-    process.env.FIREBASE_DATABASE_URL ||
-    'https://shareway-f6764-default-rtdb.europe-west1.firebasedatabase.app'
-});
+if (!getApps().length) {
+  const serviceAccount = loadServiceAccount();
+  initializeApp({
+    credential: cert(serviceAccount),
+    databaseURL:
+      process.env.FIREBASE_DATABASE_URL ||
+      'https://shareway-f6764-default-rtdb.europe-west1.firebasedatabase.app'
+  });
+}
 
 const db = getFirestore();
 const app = express();
@@ -49,46 +50,13 @@ app.use(express.json());
 // Swagger UI unter /api-docs bereitstellen
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
-// ==========================================
-// ROUTEN FÜR USERS (Firestore)
-// ==========================================
-
-// User-Profil anlegen / nach Registrierung speichern
-app.post('/api/users', async (req, res) => {
-  try {
-    const { userId, ...userData } = req.body;
-
-    if (userId) {
-      await db
-        .collection('users')
-        .doc(userId)
-        .set(
-          {
-            ...userData,
-            updated_at: FieldValue.serverTimestamp(),
-            created_at: FieldValue.serverTimestamp()
-          },
-          { merge: true }
-        );
-      return res.status(201).json({ userId, ...userData });
-    }
-
-    const docRef = await db.collection('users').add({
-      ...userData,
-      created_at: FieldValue.serverTimestamp()
-    });
-    res.status(201).json({ userId: docRef.id, ...userData });
-  } catch (error) {
-    console.error('Fehler beim Speichern des Users:', error);
-    res.status(400).json({ message: 'Fehler beim Speichern des Users', error: error.message });
-  }
-});
+// Neue Auth-, User- und REST-Routen aus rest-api.js einhängen
+app.use(require('./rest-api'));
 
 // ==========================================
 // ROUTEN FÜR VEHICLES (Firestore)
 // ==========================================
 
-// Fahrzeuge abrufen (optional gefiltert nach ?userId=...)
 app.get('/api/vehicles', async (req, res) => {
   try {
     const { userId } = req.query;
@@ -111,7 +79,6 @@ app.get('/api/vehicles', async (req, res) => {
   }
 });
 
-// Neues Fahrzeug anlegen (inkl. price_per_km)
 app.post('/api/vehicles', async (req, res) => {
   try {
     const body = { ...req.body };
@@ -144,7 +111,6 @@ app.post('/api/vehicles', async (req, res) => {
 // ROUTEN FÜR RIDES (Firestore)
 // ==========================================
 
-// Fahrten abrufen & optional filtern (Abfahrtszeit / Ankunftszeit optional)
 app.get('/api/rides', async (req, res) => {
   try {
     const { from, to, departureTime, arrivalTime, seats } = req.query;
@@ -181,7 +147,6 @@ app.get('/api/rides', async (req, res) => {
   }
 });
 
-// Neue Fahrt erstellen (arrival_time optional)
 app.post('/api/rides', async (req, res) => {
   try {
     const { arrival_time, ...rest } = req.body;
@@ -208,7 +173,6 @@ app.post('/api/rides', async (req, res) => {
 // ROUTEN FÜR BOOKINGS & MESSAGES (Firestore)
 // ==========================================
 
-// Buchung erstellen (inkl. finalem Kostenbetrag)
 app.post('/api/bookings', async (req, res) => {
   try {
     const bookingData = {
@@ -228,7 +192,6 @@ app.post('/api/bookings', async (req, res) => {
   }
 });
 
-// Nachrichten zu einer Buchung abrufen
 app.get('/api/bookings/:bookingId/messages', async (req, res) => {
   try {
     const { bookingId } = req.params;
@@ -249,7 +212,6 @@ app.get('/api/bookings/:bookingId/messages', async (req, res) => {
   }
 });
 
-// Neue Nachricht senden (senderId als normales Attribut)
 app.post('/api/messages', async (req, res) => {
   try {
     const { bookingId, senderId, message_text } = req.body;
