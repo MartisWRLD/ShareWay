@@ -1,8 +1,8 @@
 {
-  "openapi": "3.0.0",
+  "openapi": "3.0.3",
   "info": {
     "title": "ShareWay REST API",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "description": "Backend-Schnittstelle für die ShareWay Carpooling-App mit Anbindung an Cloud Firestore."
   },
   "servers": [
@@ -11,370 +11,94 @@
       "description": "Lokaler Entwicklungsserver"
     }
   ],
-  "paths": {
-    "/api/users": {
-      "post": {
-        "tags": ["Users"],
-        "summary": "Benutzerprofil erstellen oder speichern",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UserInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Benutzer erfolgreich gespeichert",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/User"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Ungültige Eingabedaten"
-          }
-        }
-      }
-    },
-    "/api/vehicles": {
-      "get": {
-        "tags": ["Vehicles"],
-        "summary": "Fahrzeuge abrufen (optional nach Benutzer gefiltert)",
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Filtert Fahrzeuge nach Besitzer-ID"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Liste der Fahrzeuge",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Vehicle"
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Serverfehler beim Laden der Fahrzeuge"
-          }
-        }
-      },
-      "post": {
-        "tags": ["Vehicles"],
-        "summary": "Neues Fahrzeug anlegen (inkl. Preis pro km)",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/VehicleInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Fahrzeug erfolgreich angelegt",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Vehicle"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Fehler beim Anlegen des Fahrzeugs"
-          }
-        }
-      }
-    },
-    "/api/rides": {
-      "get": {
-        "tags": ["Rides"],
-        "summary": "Fahrten abrufen und optional filtern",
-        "parameters": [
-          {
-            "name": "from",
-            "in": "query",
-            "required": false,
-            "schema": { "type": "string" },
-            "description": "Startort / Startpunkt"
-          },
-          {
-            "name": "to",
-            "in": "query",
-            "required": false,
-            "schema": { "type": "string" },
-            "description": "Zielort / Endpunkt"
-          },
-          {
-            "name": "departureTime",
-            "in": "query",
-            "required": false,
-            "schema": { "type": "string" },
-            "description": "Optionale Abfahrtszeit"
-          },
-          {
-            "name": "arrivalTime",
-            "in": "query",
-            "required": false,
-            "schema": { "type": "string" },
-            "description": "Optionale Ankunftszeit"
-          },
-          {
-            "name": "seats",
-            "in": "query",
-            "required": false,
-            "schema": { "type": "integer", "minimum": 1 },
-            "description": "Mindestanzahl benötigter Sitzplätze"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Liste aller verfügbaren Fahrten",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Ride"
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Serverfehler beim Laden der Fahrten"
-          }
-        }
-      },
-      "post": {
-        "tags": ["Rides"],
-        "summary": "Neue Fahrt erstellen (Ankunftszeit optional)",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RideInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Fahrt erfolgreich erstellt",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Ride"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Fehler beim Erstellen der Fahrt"
-          }
-        }
-      }
-    },
-    "/api/bookings": {
-      "post": {
-        "tags": ["Bookings"],
-        "summary": "Neue Mitfahr-Buchung anlegen",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Booking"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Buchung erfolgreich erstellt"
-          }
-        }
-      }
-    },
-    "/api/bookings/{bookingId}/messages": {
-      "get": {
-        "tags": ["Messages"],
-        "summary": "Nachrichten zu einer Buchung abrufen",
-        "parameters": [
-          {
-            "name": "bookingId",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string" }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Liste der Nachrichten zur Buchung",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/MessageInput"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/waypoints": {
-      "post": {
-        "tags": ["Waypoints"],
-        "summary": "Wegpunkt für eine Fahrt speichern",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/WaypointInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Wegpunkt erfolgreich gespeichert"
-          }
-        }
-      }
-    },
-    "/api/payments": {
-      "post": {
-        "tags": ["Payments"],
-        "summary": "Zahlungsvorgang erfassen",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PaymentInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Zahlung erfolgreich erfasst"
-          }
-        }
-      }
-    },
-    "/api/ratings": {
-      "post": {
-        "tags": ["Ratings"],
-        "summary": "Bewertung abgeben",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RatingInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Bewertung erfolgreich gespeichert"
-          }
-        }
-      }
-    },
-    "/api/messages": {
-      "post": {
-        "tags": ["Messages"],
-        "summary": "Nachricht im Buchungs-/Fahrten-Chat senden",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MessageInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Nachricht erfolgreich gesendet"
-          }
-        }
-      }
-    }
-  },
   "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
     "schemas": {
-      "UserInput": {
+      "RegisterInput": {
         "type": "object",
-        "required": ["firstname", "lastname", "email"],
+        "required": ["firstname", "lastname", "username", "email", "password"],
         "properties": {
-          "userId": { "type": "string", "example": "7JYioz6joLPLgbZe6mog" },
-          "firstname": { "type": "string", "example": "Max" },
-          "lastname": { "type": "string", "example": "Mustermann" },
-          "username": { "type": "string", "example": "max_shareway" },
-          "email": { "type": "string", "example": "max@shareway.at" },
-          "phone": { "type": "string", "example": "+436641234567" },
-          "role": { "type": "string", "example": "driver" },
+          "firstname": { "type": "string", "example": "Sascha" },
+          "lastname": { "type": "string", "example": "Berger" },
+          "username": { "type": "string", "example": "sascha_sw" },
+          "email": { "type": "string", "format": "email", "example": "sascha@shareway.at" },
+          "phone": { "type": "string", "example": "+436601234567" },
+          "password": { "type": "string", "format": "password", "example": "GeheimesPasswort123!" },
           "picture": { "type": "string", "example": "https://example.com/avatar.jpg" },
-          "bio": { "type": "string", "example": "Pendle täglich zwischen Gmünd und Wien." },
-          "residence": { "type": "string", "example": "Gmünd" },
-          "vehiclesId": { "type": "string", "example": "veh_123" },
-          "ratingsId": { "type": "string", "example": "rat_123" }
+          "bio": { "type": "string", "example": "Pendle zwischen Gmünd und Hollabrunn." },
+          "residence": { "type": "string", "example": "Kirchberg am Walde" },
+          "language": { "type": "string", "example": "de" },
+          "app_language": { "type": "string", "example": "de" }
+        }
+      },
+      "LoginInput": {
+        "type": "object",
+        "required": ["password"],
+        "properties": {
+          "email": { "type": "string", "format": "email", "example": "sascha@shareway.at" },
+          "username": { "type": "string", "example": "sascha_sw" },
+          "password": { "type": "string", "format": "password", "example": "GeheimesPasswort123!" }
         }
       },
       "User": {
-        "allOf": [
-          { "$ref": "#/components/schemas/UserInput" },
-          {
-            "type": "object",
-            "properties": {
-              "created_at": { "type": "string", "format": "date-time" }
-            }
-          }
-        ]
+        "type": "object",
+        "properties": {
+          "userId": { "type": "string", "example": "UY3j9g6uEKgqMdxOM5mK" },
+          "firstname": { "type": "string", "example": "Sascha" },
+          "lastname": { "type": "string", "example": "Berger" },
+          "username": { "type": "string", "example": "sascha_sw" },
+          "email": { "type": "string", "format": "email", "example": "sascha@shareway.at" },
+          "phone": { "type": "string", "example": "+436601234567" },
+          "picture": { "type": "string", "example": "" },
+          "bio": { "type": "string", "example": "" },
+          "residence": { "type": "string", "example": "Kirchberg am Walde" },
+          "language": { "type": "string", "example": "de" },
+          "app_language": { "type": "string", "example": "de" },
+          "last_login": { "type": "string", "format": "date-time", "nullable": true },
+          "created_at": { "type": "string", "format": "date-time", "nullable": true }
+        }
+      },
+      "UserUpdateInput": {
+        "type": "object",
+        "properties": {
+          "firstname": { "type": "string", "example": "Sascha" },
+          "lastname": { "type": "string", "example": "Berger" },
+          "phone": { "type": "string", "example": "+436601234567" },
+          "picture": { "type": "string", "example": "https://example.com/avatar.jpg" },
+          "bio": { "type": "string", "example": "HTL Hollabrunn" },
+          "residence": { "type": "string", "example": "Hollabrunn" },
+          "language": { "type": "string", "example": "de" },
+          "app_language": { "type": "string", "example": "de" }
+        }
+      },
+      "AuthResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "message": { "type": "string", "example": "Login erfolgreich." },
+          "id": { "type": "string", "example": "UY3j9g6uEKgqMdxOM5mK" },
+          "userId": { "type": "string", "example": "UY3j9g6uEKgqMdxOM5mK" },
+          "token": { "type": "string", "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." },
+          "user": { "$ref": "#/components/schemas/User" }
+        }
       },
       "VehicleInput": {
         "type": "object",
-        "required": ["ownerId", "brand", "model", "seats_total", "price_per_km"],
+        "required": ["brand", "model", "license_plate", "seats_total"],
         "properties": {
-          "ownerId": { "type": "string", "example": "7JYioz6joLPLgbZe6mog" },
-          "userId": { "type": "string", "example": "7JYioz6joLPLgbZe6mog" },
           "brand": { "type": "string", "example": "Volkswagen" },
           "model": { "type": "string", "example": "Golf" },
-          "license_plate": { "type": "string", "example": "GD-123AB" },
+          "year": { "type": "integer", "example": 2019 },
           "color": { "type": "string", "example": "Dunkelblau" },
+          "license_plate": { "type": "string", "example": "GD-123AB" },
           "seats_total": { "type": "integer", "example": 5 },
-          "price_per_km": { "type": "number", "format": "float", "example": 0.35 }
+          "price_per_km": { "type": "number", "format": "double", "example": 0.12 }
         }
       },
       "Vehicle": {
@@ -383,29 +107,30 @@
           {
             "type": "object",
             "properties": {
-              "vehiclesId": { "type": "string", "example": "veh_abc123" }
+              "vehicleId": { "type": "string", "example": "veh_abc123" },
+              "userId": { "type": "string", "example": "UY3j9g6uEKgqMdxOM5mK" }
             }
           }
         ]
       },
       "RideInput": {
         "type": "object",
-        "required": ["driverId", "departure_time", "seats_available"],
+        "required": ["vehiclesId", "start_waypoint", "end_waypoint", "seats_available", "departure_time"],
         "properties": {
-          "driverId": { "type": "string", "example": "7JYioz6joLPLgbZe6mog" },
           "vehiclesId": { "type": "string", "example": "veh_abc123" },
-          "start_waypointId": { "type": "string", "example": "wp_start_1" },
-          "end_waypointId": { "type": "string", "example": "wp_end_1" },
-          "distance_km": { "type": "number", "format": "float", "example": 124.5 },
+          "start_waypoint": { "type": "string", "example": "Gmünd Bahnhof" },
+          "end_waypoint": { "type": "string", "example": "Hollabrunn Bahnhof" },
+          "seats_available": { "type": "integer", "example": 3 },
+          "luggage": { "type": "string", "example": "medium" },
+          "distance_km": { "type": "number", "format": "double", "example": 124.5 },
           "duration_minutes": { "type": "integer", "example": 95 },
-          "departure_time": { "type": "string", "format": "date-time", "example": "2026-11-21T07:30:00Z" },
+          "departure_time": { "type": "string", "format": "date-time", "example": "2026-12-20T07:30:00Z" },
           "arrival_time": {
             "type": "string",
             "format": "date-time",
             "nullable": true,
-            "example": "2026-11-21T09:05:00Z"
-          },
-          "seats_available": { "type": "integer", "example": 3 }
+            "example": "2026-12-20T09:05:00Z"
+          }
         }
       },
       "Ride": {
@@ -415,66 +140,389 @@
             "type": "object",
             "properties": {
               "rideId": { "type": "string", "example": "ride_abc123xyz" },
-              "created_at": { "type": "string", "format": "date-time" }
+              "created_at": { "type": "string", "format": "date-time" },
+              "updated_at": { "type": "string", "format": "date-time" }
             }
           }
         ]
       },
-      "Booking": {
+      "BookingInput": {
         "type": "object",
-        "required": ["rideId", "passengerId", "booked_seats"],
+        "required": ["rideId", "start_waypoint", "end_waypoint", "booked_seats"],
         "properties": {
           "rideId": { "type": "string", "example": "ride_abc123xyz" },
-          "passengerId": { "type": "string", "example": "user_pass_456" },
-          "status": { "type": "string", "example": "pending" },
-          "start_waypointId": { "type": "string", "example": "wp_start_1" },
-          "end_waypointId": { "type": "string", "example": "wp_end_1" },
+          "start_waypoint": { "type": "string", "example": "Gmünd Bahnhof" },
+          "end_waypoint": { "type": "string", "example": "Hollabrunn Bahnhof" },
           "booked_seats": { "type": "integer", "example": 1 },
-          "costs": { "type": "number", "format": "float", "example": 14.5 }
+          "costs": { "type": "number", "format": "double", "example": 10.2 },
+          "stop_order": { "type": "integer", "example": 1 },
+          "start_lat": { "type": "string", "example": "48.7689" },
+          "end_lat": { "type": "string", "example": "48.5636" },
+          "start_lon": { "type": "string", "example": "14.9775" },
+          "end_lon": { "type": "string", "example": "16.0806" },
+          "requestText": { "type": "string", "example": "Habe einen Rucksack dabei." }
         }
       },
-      "WaypointInput": {
+      "BookingUpdateInput": {
         "type": "object",
-        "required": ["rideId", "place_name", "lat", "lon", "stop_order"],
         "properties": {
-          "rideId": { "type": "string", "example": "ride_abc123xyz" },
-          "place_name": { "type": "string", "example": "Hollabrunn Bahnhof" },
-          "lat": { "type": "number", "format": "float", "example": 48.5625 },
-          "lon": { "type": "number", "format": "float", "example": 16.0794 },
-          "stop_order": { "type": "integer", "example": 1 }
-        }
-      },
-      "PaymentInput": {
-        "type": "object",
-        "required": ["bookingId", "payerId", "amount", "payment_status"],
-        "properties": {
-          "bookingId": { "type": "string", "example": "book_789" },
-          "payerId": { "type": "string", "example": "user_pass_456" },
-          "amount": { "type": "number", "format": "float", "example": 8.5 },
-          "payment_status": { "type": "string", "example": "completed" },
-          "transaction_date": { "type": "string", "format": "date-time", "example": "2026-11-20T08:00:00Z" }
-        }
-      },
-      "RatingInput": {
-        "type": "object",
-        "required": ["rideId", "reviewerId", "revieweeId", "stars"],
-        "properties": {
-          "rideId": { "type": "string", "example": "ride_abc123xyz" },
-          "reviewerId": { "type": "string", "example": "user_pass_456" },
-          "revieweeId": { "type": "string", "example": "7JYioz6joLPLgbZe6mog" },
-          "stars": { "type": "integer", "example": 5 },
-          "comment": { "type": "string", "example": "Pünktlich und angenehme Fahrt!" }
+          "status": { "type": "string", "enum": ["pending", "confirmed", "rejected", "cancelled"] },
+          "payment_status": { "type": "string", "enum": ["unpaid", "paid", "refunded"] },
+          "costs": { "type": "number", "format": "double" },
+          "requestText": { "type": "string" }
         }
       },
       "MessageInput": {
         "type": "object",
-        "required": ["bookingId", "senderId", "message_text"],
+        "required": ["bookingId", "text"],
         "properties": {
           "bookingId": { "type": "string", "example": "book_789" },
+          "text": { "type": "string", "example": "Bin in 5 Minuten beim Treffpunkt." }
+        }
+      },
+      "RatingInput": {
+        "type": "object",
+        "required": ["rideId", "targetUserId", "stars"],
+        "properties": {
           "rideId": { "type": "string", "example": "ride_abc123xyz" },
-          "senderId": { "type": "string", "example": "7JYioz6joLPLgbZe6mog" },
-          "message_text": { "type": "string", "example": "Bin in 5 Minuten beim Treffpunkt." },
-          "sent_at": { "type": "string", "format": "date-time", "example": "2026-11-20T08:15:00Z" }
+          "targetUserId": { "type": "string", "example": "UY3j9g6uEKgqMdxOM5mK" },
+          "stars": { "type": "integer", "minimum": 1, "maximum": 5, "example": 5 },
+          "comment": { "type": "string", "example": "Pünktlich und angenehme Fahrt!" }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/auth/register": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Neuen Benutzer registrieren",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RegisterInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Benutzer registriert",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AuthResponse" }
+              }
+            }
+          },
+          "400": { "description": "Pflichtfelder fehlen" },
+          "409": { "description": "E-Mail oder Benutzername vergeben" }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Benutzer einloggen und JWT erhalten",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LoginInput" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login erfolgreich",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AuthResponse" }
+              }
+            }
+          },
+          "401": { "description": "Ungültige Zugangsdaten" }
+        }
+      }
+    },
+    "/api/users/{userId}": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "Benutzerprofil über userId auslesen",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "userId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Profil geladen" },
+          "401": { "description": "Nicht authentifiziert" },
+          "404": { "description": "Benutzer nicht gefunden" }
+        }
+      },
+      "patch": {
+        "tags": ["Users"],
+        "summary": "Eigenes Benutzerprofil aktualisieren",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "userId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UserUpdateInput" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Profil aktualisiert" },
+          "403": { "description": "Kein Zugriff auf fremdes Profil" }
+        }
+      }
+    },
+    "/api/vehicles": {
+      "get": {
+        "tags": ["Vehicles"],
+        "summary": "Fahrzeuge abrufen",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "userId", "in": "query", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Liste der Fahrzeuge" }
+        }
+      },
+      "post": {
+        "tags": ["Vehicles"],
+        "summary": "Neues Fahrzeug anlegen",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/VehicleInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Fahrzeug angelegt" }
+        }
+      }
+    },
+    "/api/vehicles/{id}": {
+      "patch": {
+        "tags": ["Vehicles"],
+        "summary": "Fahrzeug aktualisieren",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/VehicleInput" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Fahrzeug aktualisiert" }
+        }
+      },
+      "delete": {
+        "tags": ["Vehicles"],
+        "summary": "Fahrzeug löschen",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Fahrzeug gelöscht" }
+        }
+      }
+    },
+    "/api/rides": {
+      "get": {
+        "tags": ["Rides"],
+        "summary": "Fahrten abrufen und filtern",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "start", "in": "query", "required": false, "schema": { "type": "string" } },
+          { "name": "end", "in": "query", "required": false, "schema": { "type": "string" } },
+          { "name": "vehiclesId", "in": "query", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Liste der Fahrten" }
+        }
+      },
+      "post": {
+        "tags": ["Rides"],
+        "summary": "Neue Fahrt anlegen",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RideInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Fahrt erstellt" }
+        }
+      }
+    },
+    "/api/rides/{id}": {
+      "patch": {
+        "tags": ["Rides"],
+        "summary": "Fahrt aktualisieren",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RideInput" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Fahrt aktualisiert" }
+        }
+      },
+      "delete": {
+        "tags": ["Rides"],
+        "summary": "Fahrt löschen",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Fahrt gelöscht" }
+        }
+      }
+    },
+    "/api/bookings": {
+      "get": {
+        "tags": ["Bookings"],
+        "summary": "Buchungen abrufen",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "passengerId", "in": "query", "required": false, "schema": { "type": "string" } },
+          { "name": "rideId", "in": "query", "required": false, "schema": { "type": "string" } },
+          { "name": "status", "in": "query", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Liste der Buchungen" }
+        }
+      },
+      "post": {
+        "tags": ["Bookings"],
+        "summary": "Neue Buchung anlegen",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/BookingInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Buchung erstellt" }
+        }
+      }
+    },
+    "/api/bookings/{id}": {
+      "patch": {
+        "tags": ["Bookings"],
+        "summary": "Buchung aktualisieren (inkl. Sitzplatz-Transaktion)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/BookingUpdateInput" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Buchung aktualisiert" },
+          "409": { "description": "Nicht genügend freie Sitzplätze" }
+        }
+      },
+      "delete": {
+        "tags": ["Bookings"],
+        "summary": "Buchung löschen",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Buchung gelöscht" }
+        }
+      }
+    },
+    "/api/messages": {
+      "get": {
+        "tags": ["Messages"],
+        "summary": "Nachrichten abrufen",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "bookingId", "in": "query", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Liste der Nachrichten" }
+        }
+      },
+      "post": {
+        "tags": ["Messages"],
+        "summary": "Nachricht senden",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MessageInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Nachricht gesendet" }
+        }
+      }
+    },
+    "/api/ratings": {
+      "get": {
+        "tags": ["Ratings"],
+        "summary": "Bewertungen abrufen",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "userId", "in": "query", "required": false, "schema": { "type": "string" } },
+          { "name": "rideId", "in": "query", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Liste der Bewertungen" }
+        }
+      },
+      "post": {
+        "tags": ["Ratings"],
+        "summary": "Bewertung abgeben",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RatingInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Bewertung gespeichert" }
         }
       }
     }
