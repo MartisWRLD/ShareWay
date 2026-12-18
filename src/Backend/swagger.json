@@ -46,6 +46,13 @@
           "password": { "type": "string", "format": "password", "example": "GeheimesPasswort123!" }
         }
       },
+      "LoginResponse": {
+        "type": "object",
+        "required": ["token"],
+        "properties": {
+          "token": { "type": "string", "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." }
+        }
+      },
       "User": {
         "type": "object",
         "properties": {
@@ -62,6 +69,15 @@
           "app_language": { "type": "string", "example": "de" },
           "last_login": { "type": "string", "format": "date-time", "nullable": true },
           "created_at": { "type": "string", "format": "date-time", "nullable": true }
+        }
+      },
+      "UserSummary": {
+        "type": "object",
+        "properties": {
+          "userId": { "type": "string", "example": "Bo6Dz3CJS0srZfXUoQvP" },
+          "firstname": { "type": "string", "example": "Martin" },
+          "lastname": { "type": "string", "example": "Miniboeck" },
+          "username": { "type": "string", "example": "Martin_Miniboeck" }
         }
       },
       "UserUpdateInput": {
@@ -81,7 +97,7 @@
         "type": "object",
         "properties": {
           "success": { "type": "boolean", "example": true },
-          "message": { "type": "string", "example": "Login erfolgreich." },
+          "message": { "type": "string", "example": "Registrierung erfolgreich." },
           "id": { "type": "string", "example": "UY3j9g6uEKgqMdxOM5mK" },
           "userId": { "type": "string", "example": "UY3j9g6uEKgqMdxOM5mK" },
           "token": { "type": "string", "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." },
@@ -233,14 +249,43 @@
         },
         "responses": {
           "200": {
-            "description": "Login erfolgreich",
+            "description": "Login erfolgreich (nur JWT Token)",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/AuthResponse" }
+                "schema": { "$ref": "#/components/schemas/LoginResponse" }
               }
             }
           },
           "401": { "description": "Ungültige Zugangsdaten" }
+        }
+      }
+    },
+    "/api/users": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "Alle Benutzer (nur Namen) auslesen",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Liste aller Benutzer (nur ID und Namen)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "count": { "type": "integer", "example": 2 },
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/UserSummary" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Nicht authentifiziert" },
+          "500": { "description": "Serverfehler" }
         }
       }
     },
