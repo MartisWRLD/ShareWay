@@ -114,7 +114,7 @@ router.post('/api/auth/register', async (req, res) => {
     if (!firstname || !lastname || !username || !email || !password) {
       return res.status(400).json({
         success: false,
-        message: 'firstname, lastname, username, email und password sind Pflichtfelder.',
+        message: 'firstname, lastname, username, email und password are required fields.',
       });
     }
 
@@ -130,7 +130,7 @@ router.post('/api/auth/register', async (req, res) => {
     if (!emailSnap.empty || !usernameSnap.empty) {
       return res.status(409).json({
         success: false,
-        message: 'E-Mail oder Benutzername ist bereits vergeben.',
+        message: 'E-Mail oder Benutzername is already in use.',
       });
     }
 
@@ -156,7 +156,7 @@ router.post('/api/auth/register', async (req, res) => {
 
     return res.status(201).json({
       success: true,
-      message: 'Registrierung erfolgreich.',
+      message: 'Registration successful.',
       id: docRef.id,
       userId: docRef.id,
       token,
@@ -164,7 +164,7 @@ router.post('/api/auth/register', async (req, res) => {
     });
   } catch (err) {
     console.error('POST /api/auth/register:', err);
-    return res.status(500).json({ success: false, message: 'Registrierung fehlgeschlagen.' });
+    return res.status(500).json({ success: false, message: 'Registration failed.' });
   }
 });
 
@@ -177,7 +177,7 @@ router.post('/api/auth/login', async (req, res) => {
     if (!identifier || !password) {
       return res.status(400).json({
         success: false,
-        message: 'E-Mail/Benutzername und Passwort werden benötigt.',
+        message: 'E-Mail/username and password are required.',
       });
     }
 
@@ -189,7 +189,7 @@ router.post('/api/auth/login', async (req, res) => {
     if (snap.empty) {
       return res.status(401).json({
         success: false,
-        message: 'E-Mail oder Passwort ungültig.',
+        message: 'E-Mail or password invalid.',
       });
     }
 
@@ -199,7 +199,7 @@ router.post('/api/auth/login', async (req, res) => {
     if (!verifyPassword(String(password), userData.password)) {
       return res.status(401).json({
         success: false,
-        message: 'E-Mail oder Passwort ungültig.',
+        message: 'E-Mail or password invalid.',
       });
     }
 
@@ -209,7 +209,7 @@ router.post('/api/auth/login', async (req, res) => {
     return res.status(200).json({ token });
   } catch (err) {
     console.error('POST /api/auth/login:', err);
-    return res.status(500).json({ success: false, message: 'Login fehlgeschlagen.' });
+    return res.status(500).json({ success: false, message: 'Login failed.' });
   }
 });
 
@@ -236,7 +236,7 @@ router.get('/api/users', async (req, res) => {
     console.error('GET /api/users:', err);
     return res
       .status(500)
-      .json({ success: false, message: 'Fehler beim Laden der Benutzer.' });
+      .json({ success: false, message: 'Error loading users.' });
   }
 });
 
@@ -247,7 +247,7 @@ router.get('/api/users/:userId', verifyToken, async (req, res) => {
     const snap = await db.collection('users').doc(userId).get();
 
     if (!snap.exists) {
-      return res.status(404).json({ success: false, message: 'Benutzer nicht gefunden.' });
+      return res.status(404).json({ success: false, message: 'User not found.' });
     }
 
     const data = { userId: snap.id, ...snap.data() };
@@ -257,7 +257,7 @@ router.get('/api/users/:userId', verifyToken, async (req, res) => {
     });
   } catch (err) {
     console.error('GET /api/users/:userId:', err);
-    return res.status(500).json({ success: false, message: 'Fehler beim Laden des Benutzers.' });
+    return res.status(500).json({ success: false, message: 'Error loading the user.' });
   }
 });
 
@@ -288,7 +288,7 @@ router.patch('/api/users/:userId', verifyToken, async (req, res) => {
     });
   } catch (err) {
     console.error('PATCH /api/users/:userId:', err);
-    return res.status(500).json({ success: false, message: 'Profil konnte nicht aktualisiert werden.' });
+    return res.status(500).json({ success: false, message: 'Profil could not be updated.' });
   }
 });
 
