@@ -213,7 +213,34 @@ router.post('/api/auth/login', async (req, res) => {
   }
 });
 
-// 5. User-Profil auslesen (nur über userId)
+// 5. Alle User auslesen (nur Namen / Basisdaten)
+router.get('/api/users', async (req, res) => {
+  try {
+    const snap = await db.collection('users').get();
+    const users = snap.docs.map((doc) => {
+      const data = doc.data();
+      return {
+        userId: doc.id,
+        firstname: data.firstname || '',
+        lastname: data.lastname || '',
+        username: data.username || '',
+      };
+    });
+
+    return res.status(200).json({
+      success: true,
+      count: users.length,
+      data: users,
+    });
+  } catch (err) {
+    console.error('GET /api/users:', err);
+    return res
+      .status(500)
+      .json({ success: false, message: 'Fehler beim Laden der Benutzer.' });
+  }
+});
+
+// 6. User-Profil auslesen (nur über userId)
 router.get('/api/users/:userId', verifyToken, async (req, res) => {
   try {
     const { userId } = req.params;
@@ -234,7 +261,7 @@ router.get('/api/users/:userId', verifyToken, async (req, res) => {
   }
 });
 
-// 6. Eigenes User-Profil aktualisieren
+// 7. Eigenes User-Profil aktualisieren
 router.patch('/api/users/:userId', verifyToken, async (req, res) => {
   try {
     const { userId } = req.params;
